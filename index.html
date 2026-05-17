@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firebase & Flutter — Guide Complet 2026 avec Riverpod</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --flutter-blue: #027DFD;
+    --flutter-blue-dark: #0055CC;
+    --flutter-cyan: #13B9FD;
+    --flutter-teal: #00BCD4;
+    --flutter-sky: #E3F2FD;
+    --riverpod-purple: #7C3AED;
+    --riverpod-purple-light: #A78BFA;
+    --riverpod-glow: rgba(124, 58, 237, 0.15);
+    --firebase-amber: #FFCA28;
+    --firebase-orange: #FF8F00;
+    --bg-dark: #050E1A;
+    --bg-card: #0A1628;
+    --bg-card-2: #0D1E35;
+    --border: rgba(2, 125, 253, 0.15);
+    --border-bright: rgba(2, 125, 253, 0.4);
+    --text-primary: #E8F4FD;
+    --text-secondary: #7BAFD4;
+    --text-muted: #3D6080;
+    --code-bg: #020B14;
+    --code-border: rgba(19, 185, 253, 0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% -10%, rgba(2, 125, 253, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(124, 58, 237, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(19, 185, 253, 0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grid overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(2, 125, 253, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(2, 125, 253, 0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(5, 14, 26, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--flutter-cyan);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-brand .flutter-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--flutter-cyan); }
+
+  .nav-badge {
+    background: linear-gradient(135deg, var(--flutter-blue), var(--riverpod-purple));
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.9rem;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── MAIN WRAPPER ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 5rem 0 4rem;
+    position: relative;
+  }
+
+  .hero-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+
+  .tag-flutter {
+    color: var(--flutter-cyan);
+    border-color: rgba(19, 185, 253, 0.3);
+    background: rgba(19, 185, 253, 0.07);
+  }
+
+  .tag-firebase {
+    color: var(--firebase-amber);
+    border-color: rgba(255, 202, 40, 0.3);
+    background: rgba(255, 202, 40, 0.07);
+  }
+
+  .tag-riverpod {
+    color: var(--riverpod-purple-light);
+    border-color: rgba(124, 58, 237, 0.3);
+    background: rgba(124, 58, 237, 0.07);
+  }
+
+  .tag-tutorial {
+    color: var(--text-secondary);
+    border-color: rgba(123, 175, 212, 0.2);
+    background: rgba(123, 175, 212, 0.05);
+  }
+
+  h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #fff 30%, var(--flutter-cyan) 80%, var(--flutter-blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-lead {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 680px;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .hero-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--flutter-blue) 0%, var(--riverpod-purple) 50%, transparent 100%);
+    margin: 3rem 0;
+    opacity: 0.4;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--flutter-blue);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .toc-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--flutter-cyan);
+    margin-bottom: 1rem;
+  }
+
+  .toc ol {
+    padding-left: 1.2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem 2rem;
+  }
+
+  @media (max-width: 600px) { .toc ol { grid-template-columns: 1fr; } }
+
+  .toc a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color 0.2s;
+  }
+
+  .toc a:hover { color: var(--flutter-cyan); }
+
+  .toc li::marker { color: var(--flutter-blue); }
+
+  /* ── SECTIONS ── */
+  .section {
+    margin-bottom: 4rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 1rem;
+    padding-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  h2 .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--flutter-blue), var(--flutter-cyan));
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  h2 .step-num.riverpod-num {
+    background: linear-gradient(135deg, var(--riverpod-purple), var(--riverpod-purple-light));
+  }
+
+  h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--flutter-cyan);
+    margin: 2rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h3::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    background: var(--flutter-blue);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  p { color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.8; }
+
+  strong { color: var(--text-primary); font-weight: 600; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    font-size: 0.9rem;
+  }
+
+  .callout-info {
+    background: rgba(2, 125, 253, 0.08);
+    border: 1px solid rgba(2, 125, 253, 0.25);
+  }
+
+  .callout-warn {
+    background: rgba(255, 143, 0, 0.08);
+    border: 1px solid rgba(255, 143, 0, 0.25);
+  }
+
+  .callout-tip {
+    background: rgba(19, 185, 253, 0.08);
+    border: 1px solid rgba(19, 185, 253, 0.2);
+  }
+
+  .callout-riverpod {
+    background: var(--riverpod-glow);
+    border: 1px solid rgba(124, 58, 237, 0.35);
+  }
+
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+
+  .callout p { margin-bottom: 0; color: var(--text-primary); }
+
+  /* ── CODE BLOCKS ── */
+  .code-wrap {
+    margin: 1.5rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--code-border);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .code-header {
+    background: rgba(2, 125, 253, 0.08);
+    border-bottom: 1px solid var(--code-border);
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .code-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .code-dots { display: flex; gap: 5px; }
+  .code-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #FF5F57; }
+  .code-dots span:nth-child(2) { background: #FEBC2E; }
+  .code-dots span:nth-child(3) { background: #28C840; }
+
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .code-copy {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .code-copy:hover {
+    color: var(--flutter-cyan);
+    border-color: var(--flutter-cyan);
+  }
+
+  pre {
+    background: var(--code-bg);
+    padding: 1.4rem 1.5rem;
+    overflow-x: auto;
+    margin: 0;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #C0D8F0;
+    white-space: pre;
+  }
+
+  /* Syntax highlighting */
+  .kw { color: #569CD6; }
+  .fn { color: #DCDCAA; }
+  .str { color: #CE9178; }
+  .cm { color: #6A9955; font-style: italic; }
+  .num { color: #B5CEA8; }
+  .cls { color: #4EC9B0; }
+  .op { color: #D4D4D4; }
+  .rv { color: var(--riverpod-purple-light); }
+  .fb { color: var(--firebase-amber); }
+  .prop { color: #9CDCFE; }
+
+  /* ── CHECKLIST / PREREQ ── */
+  .prereq-list {
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+    margin: 1rem 0 1.5rem;
+  }
+
+  .prereq-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    padding: 0.8rem 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .prereq-list li .check {
+    width: 20px;
+    height: 20px;
+    background: rgba(2, 125, 253, 0.15);
+    border: 1.5px solid var(--flutter-blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: var(--flutter-cyan);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── TIPS GRID ── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  @media (max-width: 600px) { .tips-grid { grid-template-columns: 1fr; } }
+
+  .tip-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+  }
+
+  .tip-card-title {
+    font-weight: 600;
+    color: var(--flutter-cyan);
+    font-size: 0.875rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .tip-card p { font-size: 0.85rem; margin-bottom: 0; }
+
+  /* ── PITFALLS ── */
+  .pitfalls { display: grid; gap: 0.75rem; margin: 1.5rem 0; }
+
+  .pitfall {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 143, 0, 0.15);
+    border-left: 3px solid var(--firebase-orange);
+    border-radius: 8px;
+  }
+
+  .pitfall-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--firebase-orange);
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+
+  .pitfall-text { color: var(--text-secondary); font-size: 0.875rem; }
+  .pitfall-text strong { color: var(--text-primary); display: block; margin-bottom: 0.2rem; }
+
+  /* ── RIVERPOD SECTION ── */
+  .riverpod-section {
+    position: relative;
+    margin: 4rem 0;
+  }
+
+  .riverpod-section::before {
+    content: '';
+    position: absolute;
+    top: -2rem;
+    left: -2rem;
+    right: -2rem;
+    bottom: -2rem;
+    background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(124, 58, 237, 0.06) 0%, transparent 70%);
+    border-radius: 20px;
+    pointer-events: none;
+  }
+
+  .riverpod-header {
+    text-align: center;
+    padding: 3rem 0 2.5rem;
+  }
+
+  .riverpod-logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--riverpod-glow);
+    border: 1px solid rgba(124, 58, 237, 0.4);
+    border-radius: 30px;
+    padding: 0.5rem 1.2rem 0.5rem 0.8rem;
+    margin-bottom: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--riverpod-purple-light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .riverpod-logo-badge .rv-dot {
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, var(--riverpod-purple), var(--riverpod-purple-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: white;
+    font-weight: 700;
+  }
+
+  h2.riverpod-h2 {
+    text-align: center;
+    background: linear-gradient(135deg, #fff 30%, var(--riverpod-purple-light) 80%, var(--riverpod-purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    justify-content: center;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+  }
+
+  .riverpod-intro {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 2.5rem;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+  }
+
+  /* Provider types grid */
+  .providers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 2.5rem;
+  }
+
+  .provider-card {
+    background: var(--bg-card-2);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-top: 3px solid;
+    border-radius: 10px;
+    padding: 1.2rem;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .provider-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--riverpod-purple);
+  }
+
+  .provider-card:nth-child(1) { border-top-color: #7C3AED; }
+  .provider-card:nth-child(2) { border-top-color: #2563EB; }
+  .provider-card:nth-child(3) { border-top-color: #059669; }
+  .provider-card:nth-child(4) { border-top-color: #DC2626; }
+  .provider-card:nth-child(5) { border-top-color: #D97706; }
+  .provider-card:nth-child(6) { border-top-color: #0891B2; }
+
+  .provider-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--riverpod-purple-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .provider-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* Architecture diagram */
+  .arch-diagram {
+    background: var(--bg-card);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    text-align: center;
+  }
+
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  .arch-box {
+    background: rgba(124, 58, 237, 0.12);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    border-radius: 8px;
+    padding: 0.7rem 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--riverpod-purple-light);
+    white-space: nowrap;
+  }
+
+  .arch-box.flutter-box {
+    background: rgba(2, 125, 253, 0.12);
+    border-color: rgba(2, 125, 253, 0.3);
+    color: var(--flutter-cyan);
+  }
+
+  .arch-box.firebase-box {
+    background: rgba(255, 202, 40, 0.1);
+    border-color: rgba(255, 202, 40, 0.3);
+    color: var(--firebase-amber);
+  }
+
+  .arch-arrow {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    padding: 0 0.5rem;
+  }
+
+  /* ── STRUCTURE TREE ── */
+  .file-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 2;
+    overflow-x: auto;
+  }
+
+  .tree-dir { color: var(--flutter-cyan); }
+  .tree-file { color: var(--text-secondary); }
+  .tree-comment { color: var(--text-muted); font-style: italic; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    margin-top: 5rem;
+    padding: 3rem 2rem;
+    text-align: center;
+    background: rgba(10, 22, 40, 0.6);
+  }
+
+  .footer-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--flutter-cyan);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  footer p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  /* ── INLINE CODE ── */
+  p code, li code {
+    background: rgba(2, 125, 253, 0.1);
+    border: 1px solid rgba(2, 125, 253, 0.2);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    color: var(--flutter-cyan);
+  }
+
+  /* ── SCROLL BAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--flutter-blue-dark); border-radius: 3px; }
+
+  /* ── ANIMATE ON SCROLL ── */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .wrapper { padding: 0 1.2rem 4rem; }
+    .hero { padding: 3rem 0 2.5rem; }
+    h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <a class="nav-brand" href="#">
+    <svg class="flutter-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 29L27 16H48L35 29L14 29Z" fill="#027DFD"/>
+      <path d="M14 29L27 42H48L35 29H14Z" fill="#13B9FD"/>
+      <path d="M35 29L27 42L20 35L28 27L35 29Z" fill="#0055CC"/>
+      <path d="M0 24L13 11H34L21 24H0Z" fill="#54C5F8"/>
+    </svg>
+    Flutter × Firebase × Riverpod
+  </a>
+  <ul class="nav-links">
+    <li><a href="#setup">Setup</a></li>
+    <li><a href="#firestore">Firestore</a></li>
+    <li><a href="#storage">Storage</a></li>
+    <li><a href="#riverpod">Riverpod</a></li>
+    <li><a href="#securite">Sécurité</a></li>
+  </ul>
+  <span class="nav-badge">Guide 2026</span>
+</nav>
+
+<!-- ── MAIN CONTENT ── -->
+<main class="wrapper">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tags">
+      <span class="tag tag-tutorial">✦ Tutoriel</span>
+      <span class="tag tag-flutter">Flutter 3.24+</span>
+      <span class="tag tag-firebase">Firebase</span>
+      <span class="tag tag-riverpod">Riverpod 2.x</span>
+    </div>
+    <h1>Firebase &amp; Flutter :<br>Le Guide Complet 2026<br>avec Riverpod</h1>
+    <p class="hero-lead">
+      De la configuration FlutterFire CLI aux opérations CRUD Firestore, en passant par le stockage, les Cloud Functions, les règles de sécurité — et une section dédiée à Riverpod pour une gestion d'état robuste et réactive. Chaque étape inclut du code Dart prêt à l'emploi.
+    </p>
+    <div class="hero-meta">
+      <span>📅 Mars 2026</span>
+      <span>⏱ 25 min de lecture</span>
+      <span>🎯 Niveau intermédiaire</span>
+    </div>
+  </section>
+
+  <div class="hero-divider"></div>
+
+  <!-- TOC -->
+  <div class="toc reveal">
+    <p class="toc-title">▸ Sommaire</p>
+    <ol>
+      <li><a href="#pourquoi">Pourquoi Firebase pour Flutter ?</a></li>
+      <li><a href="#prereq">Prérequis</a></li>
+      <li><a href="#setup">Étape 1 — FlutterFire CLI</a></li>
+      <li><a href="#firestore">Étape 2 — Firestore (BDD temps réel)</a></li>
+      <li><a href="#storage">Étape 3 — Firebase Storage</a></li>
+      <li><a href="#functions">Étape 4 — Cloud Functions</a></li>
+      <li><a href="#riverpod">Étape 5 — Riverpod (Gestion d'état)</a></li>
+      <li><a href="#securite">Étape 6 — Règles de sécurité</a></li>
+      <li><a href="#offline">Étape 7 — Offline &amp; Performance</a></li>
+      <li><a href="#notifs">Étape 8 — Notifications Push</a></li>
+      <li><a href="#structure">Architecture du projet</a></li>
+      <li><a href="#pieges">Erreurs courantes</a></li>
+    </ol>
+  </div>
+
+  <!-- SECTION 1: POURQUOI -->
+  <section class="section reveal" id="pourquoi">
+    <h2><span class="step-num">?</span>Pourquoi Firebase pour Flutter ?</h2>
+    <p>Firebase est le backend de référence pour les développeurs Flutter en 2026. Il offre un <strong>tier gratuit généreux</strong>, une intégration SDK maintenue par Google, une synchronisation temps réel, de l'authentification, du stockage de fichiers, des fonctions serverless et des notifications push — le tout depuis un unique tableau de bord.</p>
+    <p>Le FlutterFire CLI rend la configuration initiale triviale (une seule commande), et l'écosystème de plugins couvre pratiquement tous les services Firebase.</p>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-card-title">⚡ Temps réel</div>
+        <p>Synchronisation automatique des données sur tous les clients connectés avec Firestore Streams.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-card-title">🔐 Sécurité intégrée</div>
+        <p>Règles de sécurité côté serveur, authentification OAuth, et contrôle d'accès granulaire.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-card-title">📦 Écosystème complet</div>
+        <p>Auth, Firestore, Storage, Functions, FCM, Analytics, Crashlytics dans un seul SDK.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-card-title">🆓 Tier gratuit généreux</div>
+        <p>Le Spark plan couvre la plupart des projets en développement et petits en production.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: PRÉREQUIS -->
+  <section class="section reveal" id="prereq">
+    <h2><span class="step-num">0</span>Prérequis</h2>
+    <p>Avant de commencer, assurez-vous d'avoir les éléments suivants :</p>
+    <ul class="prereq-list">
+      <li><span class="check">✓</span>Flutter 3.24+ installé et fonctionnel (<code>flutter doctor</code> sans erreur)</li>
+      <li><span class="check">✓</span>Un compte Firebase (le tier gratuit est suffisant)</li>
+      <li><span class="check">✓</span>Node.js 18+ installé (requis pour FlutterFire CLI et Cloud Functions)</li>
+      <li><span class="check">✓</span>Un projet Flutter créé (<code>flutter create mon_app</code>)</li>
+      <li><span class="check">✓</span>Dart SDK 3.0+ (inclus avec Flutter 3.24+)</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 3: SETUP -->
+  <section class="section reveal" id="setup">
+    <h2><span class="step-num">1</span>FlutterFire CLI — Configuration</h2>
+    <p>La FlutterFire CLI automatise le processus de connexion de votre projet Flutter à Firebase. Elle génère les fichiers de configuration spécifiques à chaque plateforme et un fichier Dart d'options — plus besoin de télécharger manuellement <code>google-services.json</code> et <code>GoogleService-Info.plist</code>.</p>
+
+    <h3>Installation de la CLI</h3>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">terminal</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="cm"># Installer la Firebase CLI (si pas encore installée)</span>
+npm install -g firebase-tools
+
+<span class="cm"># Se connecter à Firebase</span>
+firebase login
+
+<span class="cm"># Installer la FlutterFire CLI</span>
+dart pub global activate flutterfire_cli</code></pre>
+    </div>
+
+    <h3>Configuration du projet</h3>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">terminal</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="cm"># Lancer depuis la racine du projet Flutter</span>
+flutterfire configure</code></pre>
+    </div>
+    <p>La CLI vous demandera de sélectionner un projet Firebase (ou d'en créer un), de choisir les plateformes à configurer (iOS, Android, Web, macOS). Elle va automatiquement :</p>
+    <ul style="color: var(--text-secondary); padding-left: 1.5rem; margin: 0.75rem 0 1rem; display: grid; gap: 0.35rem; font-size: 0.9rem;">
+      <li>Enregistrer votre app dans la console Firebase pour chaque plateforme</li>
+      <li>Télécharger et placer les fichiers de configuration aux bons endroits</li>
+      <li>Générer <code>lib/firebase_options.dart</code> avec toutes les configurations</li>
+    </ul>
+
+    <h3>Initialisation de Firebase dans l'application</h3>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">pubspec.yaml + main.dart</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="cm">// pubspec.yaml</span>
+<span class="prop">dependencies</span>:
+  <span class="prop">firebase_core</span>: ^<span class="num">3.8.0</span>
+  <span class="prop">flutter_riverpod</span>: ^<span class="num">2.6.1</span>
+  <span class="prop">riverpod_annotation</span>: ^<span class="num">2.6.1</span>
+
+<span class="cm">// main.dart</span>
+<span class="kw">import</span> <span class="str">'package:flutter/material.dart'</span>;
+<span class="kw">import</span> <span class="str">'package:firebase_core/firebase_core.dart'</span>;
+<span class="kw">import</span> <span class="str">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+<span class="kw">import</span> <span class="str">'firebase_options.dart'</span>;
+
+<span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">main</span>() <span class="kw">async</span> {
+  <span class="cls">WidgetsFlutterBinding</span>.<span class="fn">ensureInitialized</span>();
+
+  <span class="kw">await</span> <span class="cls">Firebase</span>.<span class="fn">initializeApp</span>(
+    options: <span class="cls">DefaultFirebaseOptions</span>.currentPlatform,
+  );
+
+  <span class="cm">// ProviderScope est le widget racine pour Riverpod</span>
+  <span class="fn">runApp</span>(
+    <span class="kw">const</span> <span class="rv">ProviderScope</span>(
+      child: <span class="cls">MyApp</span>(),
+    ),
+  );
+}</code></pre>
+    </div>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">💡</span>
+      <p>Le <strong>ProviderScope</strong> doit envelopper l'intégralité de l'application. C'est lui qui initialise et maintient l'état global de tous les providers Riverpod.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 4: FIRESTORE -->
+  <section class="section reveal" id="firestore">
+    <h2><span class="step-num">2</span>Firestore — Base de données temps réel</h2>
+    <p>Cloud Firestore est une base NoSQL orientée documents qui synchronise les données en temps réel sur tous les clients connectés. C'est le service Firebase le plus utilisé dans les applications Flutter.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">pubspec.yaml</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="prop">dependencies</span>:
+  <span class="prop">cloud_firestore</span>: ^<span class="num">5.6.0</span></code></pre>
+    </div>
+
+    <h3>Modèle de données</h3>
+    <p>Firestore organise les données en documents et collections. Voici un modèle Dart typique avec sérialisation JSON :</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">lib/data/models/note.dart</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="kw">class</span> <span class="cls">Note</span> {
+  <span class="kw">final</span> <span class="cls">String</span> id;
+  <span class="kw">final</span> <span class="cls">String</span> title;
+  <span class="kw">final</span> <span class="cls">String</span> content;
+  <span class="kw">final</span> <span class="cls">DateTime</span> createdAt;
+  <span class="kw">final</span> <span class="cls">String</span> userId;
+
+  <span class="fn">Note</span>({
+    required <span class="kw">this</span>.id,
+    required <span class="kw">this</span>.title,
+    required <span class="kw">this</span>.content,
+    required <span class="kw">this</span>.createdAt,
+    required <span class="kw">this</span>.userId,
+  });
+
+  <span class="kw">factory</span> <span class="cls">Note</span>.<span class="fn">fromFirestore</span>(<span class="cls">DocumentSnapshot</span> doc) {
+    <span class="kw">final</span> data = doc.data() <span class="kw">as</span> <span class="cls">Map</span>&lt;<span class="cls">String</span>, dynamic&gt;;
+    <span class="kw">return</span> <span class="cls">Note</span>(
+      id: doc.id,
+      title: data[<span class="str">'title'</span>] ?? <span class="str">''</span>,
+      content: data[<span class="str">'content'</span>] ?? <span class="str">''</span>,
+      createdAt: (data[<span class="str">'createdAt'</span>] <span class="kw">as</span> <span class="cls">Timestamp</span>).<span class="fn">toDate</span>(),
+      userId: data[<span class="str">'userId'</span>] ?? <span class="str">''</span>,
+    );
+  }
+
+  <span class="cls">Map</span>&lt;<span class="cls">String</span>, dynamic&gt; <span class="fn">toFirestore</span>() {
+    <span class="kw">return</span> {
+      <span class="str">'title'</span>: title,
+      <span class="str">'content'</span>: content,
+      <span class="str">'createdAt'</span>: <span class="cls">Timestamp</span>.<span class="fn">fromDate</span>(createdAt),
+      <span class="str">'userId'</span>: userId,
+    };
+  }
+}</code></pre>
+    </div>
+
+    <h3>CRUD Complet</h3>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">lib/data/repositories/notes_repository.dart</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="kw">class</span> <span class="cls">NotesRepository</span> {
+  <span class="kw">final</span> _firestore = <span class="fb">FirebaseFirestore</span>.instance;
+
+  <span class="cm">// ── CREATE ──────────────────────────────────────</span>
+  <span class="cls">Future</span>&lt;<span class="cls">String</span>&gt; <span class="fn">addNote</span>(<span class="cls">Note</span> note) <span class="kw">async</span> {
+    <span class="kw">final</span> docRef = <span class="kw">await</span> _firestore
+        .<span class="fn">collection</span>(<span class="str">'users'</span>)
+        .<span class="fn">doc</span>(note.userId)
+        .<span class="fn">collection</span>(<span class="str">'notes'</span>)
+        .<span class="fn">add</span>(note.<span class="fn">toFirestore</span>());
+    <span class="kw">return</span> docRef.id;
+  }
+
+  <span class="cm">// ── READ (unique) ────────────────────────────────</span>
+  <span class="cls">Future</span>&lt;<span class="cls">Note</span>?&gt; <span class="fn">getNote</span>(<span class="cls">String</span> userId, <span class="cls">String</span> noteId) <span class="kw">async</span> {
+    <span class="kw">final</span> doc = <span class="kw">await</span> _firestore
+        .<span class="fn">collection</span>(<span class="str">'users'</span>)
+        .<span class="fn">doc</span>(userId)
+        .<span class="fn">collection</span>(<span class="str">'notes'</span>)
+        .<span class="fn">doc</span>(noteId)
+        .<span class="fn">get</span>();
+    <span class="kw">if</span> (!doc.exists) <span class="kw">return null</span>;
+    <span class="kw">return</span> <span class="cls">Note</span>.<span class="fn">fromFirestore</span>(doc);
+  }
+
+  <span class="cm">// ── READ (stream temps réel) ─────────────────────</span>
+  <span class="cls">Stream</span>&lt;<span class="cls">List</span>&lt;<span class="cls">Note</span>&gt;&gt; <span class="fn">watchNotes</span>(<span class="cls">String</span> userId) {
+    <span class="kw">return</span> _firestore
+        .<span class="fn">collection</span>(<span class="str">'users'</span>)
+        .<span class="fn">doc</span>(userId)
+        .<span class="fn">collection</span>(<span class="str">'notes'</span>)
+        .<span class="fn">orderBy</span>(<span class="str">'createdAt'</span>, descending: <span class="kw">true</span>)
+        .<span class="fn">snapshots</span>()
+        .<span class="fn">map</span>((snapshot) =&gt; snapshot.docs
+            .<span class="fn">map</span>((doc) =&gt; <span class="cls">Note</span>.<span class="fn">fromFirestore</span>(doc))
+            .<span class="fn">toList</span>());
+  }
+
+  <span class="cm">// ── UPDATE ───────────────────────────────────────</span>
+  <span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">updateNote</span>(
+    <span class="cls">String</span> userId,
+    <span class="cls">String</span> noteId,
+    <span class="cls">Map</span>&lt;<span class="cls">String</span>, dynamic&gt; updates,
+  ) <span class="kw">async</span> {
+    <span class="kw">await</span> _firestore
+        .<span class="fn">collection</span>(<span class="str">'users'</span>)
+        .<span class="fn">doc</span>(userId)
+        .<span class="fn">collection</span>(<span class="str">'notes'</span>)
+        .<span class="fn">doc</span>(noteId)
+        .<span class="fn">update</span>(updates);
+  }
+
+  <span class="cm">// ── DELETE ───────────────────────────────────────</span>
+  <span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">deleteNote</span>(<span class="cls">String</span> userId, <span class="cls">String</span> noteId) <span class="kw">async</span> {
+    <span class="kw">await</span> _firestore
+        .<span class="fn">collection</span>(<span class="str">'users'</span>)
+        .<span class="fn">doc</span>(userId)
+        .<span class="fn">collection</span>(<span class="str">'notes'</span>)
+        .<span class="fn">doc</span>(noteId)
+        .<span class="fn">delete</span>();
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 5: STORAGE -->
+  <section class="section reveal" id="storage">
+    <h2><span class="step-num">3</span>Firebase Storage — Upload de fichiers</h2>
+    <p>Firebase Cloud Storage vous permet de stocker et de servir du contenu généré par les utilisateurs — photos de profil, documents, images et plus encore. Il est soutenu par Google Cloud Storage avec un CDN mondial pour une livraison rapide.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">lib/data/repositories/storage_repository.dart</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="kw">import</span> <span class="str">'dart:io'</span>;
+<span class="kw">import</span> <span class="str">'package:firebase_storage/firebase_storage.dart'</span>;
+
+<span class="kw">class</span> <span class="cls">StorageRepository</span> {
+  <span class="kw">final</span> _storage = <span class="fb">FirebaseStorage</span>.instance;
+
+  <span class="cm">/// Upload un fichier et retourne l'URL de téléchargement</span>
+  <span class="cls">Future</span>&lt;<span class="cls">String</span>&gt; <span class="fn">uploadFile</span>({
+    required <span class="cls">File</span> file,
+    required <span class="cls">String</span> userId,
+    required <span class="cls">String</span> fileName,
+  }) <span class="kw">async</span> {
+    <span class="kw">final</span> ref = _storage
+        .<span class="fn">ref</span>()
+        .<span class="fn">child</span>(<span class="str">'users'</span>)
+        .<span class="fn">child</span>(userId)
+        .<span class="fn">child</span>(fileName);
+
+    <span class="kw">final</span> metadata = <span class="cls">SettableMetadata</span>(
+      contentType: <span class="str">'image/jpeg'</span>,
+      customMetadata: {<span class="str">'uploadedBy'</span>: userId},
+    );
+
+    <span class="kw">final</span> uploadTask = ref.<span class="fn">putFile</span>(file, metadata);
+
+    <span class="cm">// Suivi de la progression</span>
+    uploadTask.snapshotEvents.<span class="fn">listen</span>((event) {
+      <span class="kw">final</span> progress =
+          event.bytesTransferred / event.totalBytes;
+      <span class="fn">debugPrint</span>(<span class="str">'Progression : ${(progress * 100).toStringAsFixed(0)}%'</span>);
+    });
+
+    <span class="kw">await</span> uploadTask;
+    <span class="kw">return await</span> ref.<span class="fn">getDownloadURL</span>();
+  }
+
+  <span class="cm">/// Supprimer un fichier</span>
+  <span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">deleteFile</span>(<span class="cls">String</span> path) <span class="kw">async</span> {
+    <span class="kw">await</span> _storage.<span class="fn">ref</span>().<span class="fn">child</span>(path).<span class="fn">delete</span>();
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 6: CLOUD FUNCTIONS -->
+  <section class="section reveal" id="functions">
+    <h2><span class="step-num">4</span>Cloud Functions — Logique serveur</h2>
+    <p>Les Cloud Functions permettent d'exécuter du code backend sans gérer de serveurs. Cas d'usage typiques : traitement de paiements, envoi de notifications, génération de miniatures, validation de données, et appels d'API tierces (comme OpenAI).</p>
+
+    <h3>Écrire une fonction (TypeScript)</h3>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">functions/src/index.ts</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="kw">import</span> * <span class="kw">as</span> functions <span class="kw">from</span> <span class="str">'firebase-functions'</span>;
+<span class="kw">import</span> * <span class="kw">as</span> admin <span class="kw">from</span> <span class="str">'firebase-admin'</span>;
+
+admin.<span class="fn">initializeApp</span>();
+
+<span class="cm">// Fonction HTTP callable — appelée depuis Flutter</span>
+<span class="kw">export const</span> createUserProfile = functions
+  .https.<span class="fn">onCall</span>(<span class="kw">async</span> (data, context) =&gt; {
+    <span class="kw">if</span> (!context.auth) {
+      <span class="kw">throw new</span> functions.https.<span class="cls">HttpsError</span>(
+        <span class="str">'unauthenticated'</span>,
+        <span class="str">'Vous devez être connecté.'</span>
+      );
+    }
+
+    <span class="kw">const</span> uid = context.auth.uid;
+    <span class="kw">const</span> { displayName, email } = data;
+
+    <span class="kw">await</span> admin.<span class="fn">firestore</span>()
+      .<span class="fn">collection</span>(<span class="str">'users'</span>)
+      .<span class="fn">doc</span>(uid)
+      .<span class="fn">set</span>({
+        displayName,
+        email,
+        createdAt: admin.firestore.<span class="cls">FieldValue</span>.<span class="fn">serverTimestamp</span>(),
+        isPro: <span class="kw">false</span>,
+      });
+
+    <span class="kw">return</span> { success: <span class="kw">true</span> };
+  });</code></pre>
+    </div>
+
+    <h3>Appeler la fonction depuis Flutter</h3>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">lib/data/repositories/functions_repository.dart</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="kw">import</span> <span class="str">'package:cloud_functions/cloud_functions.dart'</span>;
+
+<span class="kw">class</span> <span class="cls">FunctionsRepository</span> {
+  <span class="kw">final</span> _functions = <span class="fb">FirebaseFunctions</span>.instance;
+
+  <span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">createUserProfile</span>({
+    required <span class="cls">String</span> displayName,
+    required <span class="cls">String</span> email,
+  }) <span class="kw">async</span> {
+    <span class="kw">final</span> callable = _functions.<span class="fn">httpsCallable</span>(<span class="str">'createUserProfile'</span>);
+
+    <span class="kw">try</span> {
+      <span class="kw">final</span> result = <span class="kw">await</span> callable.<span class="fn">call</span>({
+        <span class="str">'displayName'</span>: displayName,
+        <span class="str">'email'</span>: email,
+      });
+      <span class="fn">debugPrint</span>(<span class="str">'Profil créé : ${result.data}'</span>);
+    } <span class="kw">on</span> <span class="cls">FirebaseFunctionsException</span> <span class="kw">catch</span> (e) {
+      <span class="fn">debugPrint</span>(<span class="str">'Erreur fonction : ${e.code} - ${e.message}'</span>);
+      rethrow;
+    }
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- ═══════════ RIVERPOD SECTION ═══════════ -->
+  <div class="riverpod-section reveal" id="riverpod">
+    <div class="riverpod-header">
+      <div class="riverpod-logo-badge">
+        <span class="rv-dot">R</span>
+        Riverpod 2.x
+      </div>
+      <h2 class="riverpod-h2">Riverpod — Gestion d'état réactive</h2>
+      <p class="riverpod-intro">
+        Riverpod est la solution de gestion d'état la plus robuste et la plus flexible de l'écosystème Flutter. Réécriture complète de Provider, il corrige ses limitations et offre une API compile-safe, testable et composable.
+      </p>
+    </div>
+
+    <!-- Qu'est-ce que Riverpod ? -->
+    <section class="section">
+      <h2><span class="step-num riverpod-num">R</span>Qu'est-ce que Riverpod ?</h2>
+      <p>Riverpod est un framework de gestion d'état pour Flutter qui repose sur le concept de <strong>providers</strong> — des objets qui exposent de la valeur à d'autres parties de l'application. Contrairement à Provider, Riverpod est :</p>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-card-title" style="color: var(--riverpod-purple-light);">🔒 Compile-safe</div>
+          <p>Les erreurs sont détectées à la compilation, pas à l'exécution. Aucun <code>ProviderNotFoundException</code>.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-title" style="color: var(--riverpod-purple-light);">🧪 Testable</div>
+          <p>Overrider les providers en test est trivial. Pas besoin de <code>BuildContext</code> pour accéder à la valeur.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-title" style="color: var(--riverpod-purple-light);">♻️ Auto-dispose</div>
+          <p>Les providers se détruisent automatiquement quand plus aucun widget ne les écoute. Zéro fuite mémoire.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-title" style="color: var(--riverpod-purple-light);">📦 Composable</div>
+          <p>Les providers peuvent dépendre d'autres providers. La chaîne de dépendances est résolue automatiquement.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-riverpod">
+        <span class="callout-icon">🌊</span>
+        <p>Riverpod = <strong>Provider</strong> (anagramme !) remodelé depuis zéro. Il garde la philosophie d'origine — exposer de la valeur de façon réactive — en éliminant toutes les limitations de Provider.</p>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section">
+      <h2><span class="step-num riverpod-num">↗</span>Comment ça fonctionne</h2>
+      <p>Riverpod suit un flux de données unidirectionnel. Les providers exposent des valeurs, les widgets les lisent et se reconstruisent quand elles changent :</p>
+
+      <div class="arch-diagram">
+        <div class="arch-flow">
+          <div class="arch-box firebase-box">Firebase / API</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box">Repository</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box">Provider / Notifier</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-box flutter-box">Widget (ref.watch)</div>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 1rem; margin-bottom: 0;">Flux de données unidirectionnel — les widgets ne font que lire.</p>
+      </div>
+
+      <p>Quand les données Firebase changent (via un <code>Stream</code>), le provider met à jour sa valeur, et tous les widgets qui l'écoutent via <code>ref.watch()</code> se reconstruisent automatiquement et uniquement si nécessaire.</p>
+    </section>
+
+    <!-- Types de providers -->
+    <section class="section">
+      <h2><span class="step-num riverpod-num">▣</span>Les types de providers</h2>
+      <p>Riverpod propose plusieurs types de providers, chacun adapté à un cas d'usage spécifique :</p>
+
+      <div class="providers-grid">
+        <div class="provider-card">
+          <div class="provider-name">Provider</div>
+          <p class="provider-desc">Valeur en lecture seule, immuable. Parfait pour exposer des services, repositories ou des constantes calculées.</p>
+        </div>
+        <div class="provider-card">
+          <div class="provider-name">StateProvider</div>
+          <p class="provider-desc">État simple mutable (booléen, int, string). Modifiable depuis l'UI via <code>ref.read().state = ...</code></p>
+        </div>
+        <div class="provider-card">
+          <div class="provider-name">FutureProvider</div>
+          <p class="provider-desc">Gère automatiquement les états loading/data/error d'une Future. Idéal pour les appels API ponctuels.</p>
+        </div>
+        <div class="provider-card">
+          <div class="provider-name">StreamProvider</div>
+          <p class="provider-desc">Gère les états d'un Stream en continu. Parfait pour les snapshots Firestore en temps réel.</p>
+        </div>
+        <div class="provider-card">
+          <div class="provider-name">NotifierProvider</div>
+          <p class="provider-desc">Logique métier complexe avec méthodes. Remplace ChangeNotifier. La solution recommandée pour 2026.</p>
+        </div>
+        <div class="provider-card">
+          <div class="provider-name">AsyncNotifierProvider</div>
+          <p class="provider-desc">Comme NotifierProvider mais pour les états asynchrones. Combine Notifier et AsyncValue.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Code Riverpod + Firebase -->
+    <section class="section">
+      <h2><span class="step-num riverpod-num">⌨</span>Riverpod + Firebase en pratique</h2>
+
+      <h3>Exposer le Repository avec un Provider</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-header-left">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">lib/providers/notes_providers.dart</span>
+          </div>
+          <button class="code-copy" onclick="copyCode(this)">copier</button>
+        </div>
+        <pre><code><span class="kw">import</span> <span class="str">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+<span class="kw">import</span> <span class="str">'package:riverpod_annotation/riverpod_annotation.dart'</span>;
+
+part <span class="str">'notes_providers.g.dart'</span>;
+
+<span class="cm">// Provider du repository (singleton auto-disposable)</span>
+<span class="rv">@riverpod</span>
+<span class="cls">NotesRepository</span> <span class="fn">notesRepository</span>(<span class="cls">NotesRepositoryRef</span> ref) {
+  <span class="kw">return</span> <span class="cls">NotesRepository</span>();
+}
+
+<span class="cm">// StreamProvider pour les notes en temps réel</span>
+<span class="rv">@riverpod</span>
+<span class="cls">Stream</span>&lt;<span class="cls">List</span>&lt;<span class="cls">Note</span>&gt;&gt; <span class="fn">notesStream</span>(<span class="cls">NotesStreamRef</span> ref, <span class="cls">String</span> userId) {
+  <span class="kw">final</span> repository = ref.<span class="fn">watch</span>(notesRepositoryProvider);
+  <span class="kw">return</span> repository.<span class="fn">watchNotes</span>(userId);
+}
+
+<span class="cm">// NotifierProvider pour les actions CRUD</span>
+<span class="rv">@riverpod</span>
+<span class="kw">class</span> <span class="cls">NotesController</span> <span class="kw">extends</span> _$<span class="cls">NotesController</span> {
+  <span class="rv">@override</span>
+  <span class="cls">AsyncValue</span>&lt;<span class="kw">void</span>&gt; <span class="fn">build</span>() =&gt; <span class="kw">const</span> <span class="cls">AsyncData</span>(<span class="kw">null</span>);
+
+  <span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">addNote</span>(<span class="cls">Note</span> note) <span class="kw">async</span> {
+    state = <span class="kw">const</span> <span class="cls">AsyncLoading</span>();
+    state = <span class="kw">await</span> <span class="cls">AsyncValue</span>.<span class="fn">guard</span>(
+      () =&gt; ref.<span class="fn">read</span>(notesRepositoryProvider).<span class="fn">addNote</span>(note),
+    );
+  }
+
+  <span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">deleteNote</span>(<span class="cls">String</span> userId, <span class="cls">String</span> noteId) <span class="kw">async</span> {
+    state = <span class="kw">const</span> <span class="cls">AsyncLoading</span>();
+    state = <span class="kw">await</span> <span class="cls">AsyncValue</span>.<span class="fn">guard</span>(
+      () =&gt; ref.<span class="fn">read</span>(notesRepositoryProvider).<span class="fn">deleteNote</span>(userId, noteId),
+    );
+  }
+}</code></pre>
+      </div>
+
+      <h3>Consommer les providers dans les widgets</h3>
+      <p>Les widgets qui utilisent Riverpod étendent <code>ConsumerWidget</code> au lieu de <code>StatelessWidget</code>. Ils reçoivent un objet <code>ref</code> qui permet de lire et écouter les providers.</p>
+
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-header-left">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">lib/ui/screens/notes_screen.dart</span>
+          </div>
+          <button class="code-copy" onclick="copyCode(this)">copier</button>
+        </div>
+        <pre><code><span class="kw">import</span> <span class="str">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+
+<span class="cm">// ConsumerWidget pour écouter les providers</span>
+<span class="kw">class</span> <span class="cls">NotesScreen</span> <span class="kw">extends</span> <span class="rv">ConsumerWidget</span> {
+  <span class="kw">const</span> <span class="cls">NotesScreen</span>({super.key, required <span class="kw">this</span>.userId});
+  <span class="kw">final</span> <span class="cls">String</span> userId;
+
+  <span class="rv">@override</span>
+  <span class="cls">Widget</span> <span class="fn">build</span>(<span class="cls">BuildContext</span> context, <span class="rv">WidgetRef</span> ref) {
+    <span class="cm">// ref.watch() : écoute les changements et reconstruit le widget</span>
+    <span class="kw">final</span> notesAsync = ref.<span class="fn">watch</span>(<span class="fn">notesStreamProvider</span>(userId));
+
+    <span class="kw">return</span> <span class="cls">Scaffold</span>(
+      appBar: <span class="cls">AppBar</span>(title: <span class="kw">const</span> <span class="cls">Text</span>(<span class="str">'Mes Notes'</span>)),
+      body: notesAsync.<span class="fn">when</span>(
+        <span class="cm">// État de chargement</span>
+        loading: () =&gt; <span class="kw">const</span> <span class="cls">Center</span>(
+          child: <span class="cls">CircularProgressIndicator</span>(),
+        ),
+        <span class="cm">// État d'erreur</span>
+        error: (err, stack) =&gt; <span class="cls">Center</span>(
+          child: <span class="cls">Text</span>(<span class="str">'Erreur : $err'</span>),
+        ),
+        <span class="cm">// Données disponibles</span>
+        data: (notes) =&gt; notes.isEmpty
+          ? <span class="kw">const</span> <span class="cls">Center</span>(child: <span class="cls">Text</span>(<span class="str">'Aucune note. Créez-en une !'</span>))
+          : <span class="cls">ListView</span>.<span class="fn">builder</span>(
+              itemCount: notes.length,
+              itemBuilder: (context, index) {
+                <span class="kw">final</span> note = notes[index];
+                <span class="kw">return</span> <span class="cls">ListTile</span>(
+                  title: <span class="cls">Text</span>(note.title),
+                  subtitle: <span class="cls">Text</span>(note.content),
+                  trailing: <span class="cls">IconButton</span>(
+                    icon: <span class="kw">const</span> <span class="cls">Icon</span>(<span class="cls">Icons</span>.delete),
+                    <span class="cm">// ref.read() : lecture ponctuelle sans écoute</span>
+                    onPressed: () =&gt; ref
+                      .<span class="fn">read</span>(notesControllerProvider.notifier)
+                      .<span class="fn">deleteNote</span>(userId, note.id),
+                  ),
+                );
+              },
+            ),
+      ),
+      floatingActionButton: <span class="cls">FloatingActionButton</span>(
+        onPressed: () =&gt; <span class="fn">_addNote</span>(context, ref, userId),
+        child: <span class="kw">const</span> <span class="cls">Icon</span>(<span class="cls">Icons</span>.add),
+      ),
+    );
+  }
+}</code></pre>
+      </div>
+
+      <h3>ref.watch vs ref.read vs ref.listen</h3>
+      <div class="callout callout-riverpod">
+        <span class="callout-icon">⚡</span>
+        <div>
+          <p style="margin-bottom: 0.5rem;"><strong>ref.watch(provider)</strong> — Dans <code>build()</code> uniquement. Écoute les changements et reconstruit le widget.</p>
+          <p style="margin-bottom: 0.5rem;"><strong>ref.read(provider)</strong> — Dans les callbacks (onPressed, etc.). Lecture ponctuelle, ne déclenche pas de rebuild.</p>
+          <p style="margin-bottom: 0;"><strong>ref.listen(provider, callback)</strong> — Pour déclencher des effets de bord (afficher un snackbar, naviguer) sans rebuild.</p>
+        </div>
+      </div>
+
+      <h3>Gestion des erreurs et états avec AsyncValue</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-header-left">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">lib/ui/screens/notes_screen.dart — écoute des erreurs</span>
+          </div>
+          <button class="code-copy" onclick="copyCode(this)">copier</button>
+        </div>
+        <pre><code><span class="kw">class</span> <span class="cls">NotesScreen</span> <span class="kw">extends</span> <span class="rv">ConsumerWidget</span> {
+  <span class="rv">@override</span>
+  <span class="cls">Widget</span> <span class="fn">build</span>(<span class="cls">BuildContext</span> context, <span class="rv">WidgetRef</span> ref) {
+
+    <span class="cm">// Écouter les erreurs du controller pour afficher un SnackBar</span>
+    ref.<span class="fn">listen</span>&lt;<span class="cls">AsyncValue</span>&lt;<span class="kw">void</span>&gt;&gt;(
+      notesControllerProvider,
+      (previous, next) {
+        <span class="kw">if</span> (next.<span class="fn">hasError</span> && !next.isLoading) {
+          <span class="cls">ScaffoldMessenger</span>.<span class="fn">of</span>(context).<span class="fn">showSnackBar</span>(
+            <span class="cls">SnackBar</span>(
+              content: <span class="cls">Text</span>(<span class="str">'Erreur : ${next.error}'</span>),
+              backgroundColor: <span class="cls">Colors</span>.red,
+            ),
+          );
+        }
+      },
+    );
+
+    <span class="cm">// ... reste du build</span>
+  }
+}</code></pre>
+      </div>
+
+      <h3>Auto-dispose et paramètres (family)</h3>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-header-left">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-label">Providers paramétrables avec family</span>
+          </div>
+          <button class="code-copy" onclick="copyCode(this)">copier</button>
+        </div>
+        <pre><code><span class="cm">// Avec l'annotation @riverpod, auto-dispose est activé par défaut
+// Pour un provider persistent, utiliser @Riverpod(keepAlive: true)</span>
+
+<span class="rv">@riverpod</span>
+<span class="cls">Stream</span>&lt;<span class="cls">Note</span>?&gt; <span class="fn">noteDetail</span>(<span class="cls">NoteDetailRef</span> ref, {
+  required <span class="cls">String</span> userId,
+  required <span class="cls">String</span> noteId,
+}) {
+  <span class="kw">final</span> repository = ref.<span class="fn">watch</span>(notesRepositoryProvider);
+  <span class="cm">// Ce provider se détruit automatiquement quand aucun widget
+  // ne l'écoute plus — zéro fuite mémoire.</span>
+  <span class="kw">return</span> repository.<span class="fn">watchNote</span>(userId, noteId);
+}
+
+<span class="cm">// Dans le widget — chaque combinaison (userId, noteId)
+// crée une instance distincte du provider</span>
+<span class="kw">final</span> noteAsync = ref.<span class="fn">watch</span>(
+  <span class="fn">noteDetailProvider</span>(userId: userId, noteId: noteId),
+);</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">🎯</span>
+        <p><strong>Bonne pratique :</strong> utilisez <strong>riverpod_generator</strong> avec l'annotation <code>@riverpod</code> pour générer automatiquement le code boilerplate. Lancez <code>dart run build_runner watch</code> en développement.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- SECTION: SÉCURITÉ -->
+  <section class="section reveal" id="securite">
+    <h2><span class="step-num">6</span>Règles de sécurité Firestore</h2>
+    <p>Les règles de sécurité sont critiques. Sans elles, n'importe qui peut lire et écrire dans votre base de données. Les règles Firestore contrôlent l'accès au niveau du document selon l'état d'authentification, l'identité de l'utilisateur et la validation des données.</p>
+
+    <div class="callout callout-warn">
+      <span class="callout-icon">⚠️</span>
+      <p><strong>Attention :</strong> les règles en mode test expirent après 30 jours. Rédigez toujours des règles appropriées avant de passer en production. Une base Firestore non protégée est une violation de données en attente.</p>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">firestore.rules</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code>rules_version = <span class="str">'2'</span>;
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    <span class="cm">// Profils utilisateurs : seul le propriétaire peut lire/écrire</span>
+    match /users/{userId} {
+      allow read: <span class="kw">if</span> request.auth != null
+        && request.auth.uid == userId;
+      allow create: <span class="kw">if</span> request.auth != null
+        && request.auth.uid == userId;
+      allow update: <span class="kw">if</span> request.auth != null
+        && request.auth.uid == userId;
+      allow delete: <span class="kw">if</span> <span class="kw">false</span>; <span class="cm">// Suppression interdite</span>
+
+      <span class="cm">// Sous-collection des notes</span>
+      match /notes/{noteId} {
+        allow read: <span class="kw">if</span> request.auth != null
+          && request.auth.uid == userId;
+        allow create: <span class="kw">if</span> request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > <span class="num">0</span>
+          && request.resource.data.title.size() <= <span class="num">200</span>;
+        allow update: <span class="kw">if</span> request.auth != null
+          && request.auth.uid == userId;
+        allow delete: <span class="kw">if</span> request.auth != null
+          && request.auth.uid == userId;
+      }
+    }
+
+    <span class="cm">// Données publiques — lecture seule pour tous</span>
+    match /public/{docId} {
+      allow read: <span class="kw">if</span> true;
+      allow write: <span class="kw">if</span> false;
+    }
+
+    <span class="cm">// Tout le reste est interdit par défaut</span>
+    match /{document=**} {
+      allow read, write: <span class="kw">if</span> false;
+    }
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION: OFFLINE -->
+  <section class="section reveal" id="offline">
+    <h2><span class="step-num">7</span>Offline &amp; Performance</h2>
+    <p>Firestore dispose d'une persistance offline intégrée activée par défaut sur mobile. Votre application fonctionne sans connexion — les lectures sont servies depuis le cache local, les écritures sont mises en file et synchronisées au retour de la connectivité.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">Configuration offline</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="fb">FirebaseFirestore</span>.instance.settings = <span class="kw">const</span> <span class="cls">Settings</span>(
+  persistenceEnabled: <span class="kw">true</span>,
+  cacheSizeBytes: <span class="cls">Settings</span>.CACHE_SIZE_UNLIMITED,
+);
+
+<span class="cm">// Batch writes — mise à jour atomique de plusieurs documents</span>
+<span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">deleteAllNotes</span>(<span class="cls">String</span> userId) <span class="kw">async</span> {
+  <span class="kw">final</span> batch = <span class="fb">FirebaseFirestore</span>.instance.<span class="fn">batch</span>();
+  <span class="kw">final</span> snapshot = <span class="kw">await</span> <span class="fb">FirebaseFirestore</span>.instance
+      .<span class="fn">collection</span>(<span class="str">'users'</span>)
+      .<span class="fn">doc</span>(userId)
+      .<span class="fn">collection</span>(<span class="str">'notes'</span>)
+      .<span class="fn">get</span>();
+
+  <span class="kw">for</span> (<span class="kw">final</span> doc <span class="kw">in</span> snapshot.docs) {
+    batch.<span class="fn">delete</span>(doc.reference);
+  }
+  <span class="kw">await</span> batch.<span class="fn">commit</span>();
+}</code></pre>
+    </div>
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-card-title">📏 Limiter les résultats</div>
+        <p>Toujours utiliser <code>.limit()</code> sur les requêtes. Charger 1000 documents quand on en affiche 20 gaspille bande passante et mémoire.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-card-title">📑 Pagination</div>
+        <p>Implémenter une pagination avec curseur via <code>.startAfterDocument()</code> plutôt que de tout charger d'un coup.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-card-title">🔍 Index composés</div>
+        <p>Firestore requiert des index composites pour les requêtes multi-<code>where</code>. Le message d'erreur inclut un lien direct pour les créer.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-card-title">⚡ Batch writes</div>
+        <p>Pour mettre à jour plusieurs documents atomiquement, utiliser <code>WriteBatch</code> au lieu d'écritures individuelles.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: NOTIFS -->
+  <section class="section reveal" id="notifs">
+    <h2><span class="step-num">8</span>Notifications Push — FCM</h2>
+    <p>Firebase Cloud Messaging (FCM) est le standard pour les notifications push sur iOS et Android. Gratuit, sans limite de messages.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-label">lib/services/notification_service.dart</span>
+        </div>
+        <button class="code-copy" onclick="copyCode(this)">copier</button>
+      </div>
+      <pre><code><span class="kw">class</span> <span class="cls">NotificationService</span> {
+  <span class="kw">final</span> _messaging = <span class="fb">FirebaseMessaging</span>.instance;
+
+  <span class="cls">Future</span>&lt;<span class="kw">void</span>&gt; <span class="fn">initialize</span>() <span class="kw">async</span> {
+    <span class="cm">// Demander la permission (obligatoire sur iOS)</span>
+    <span class="kw">final</span> settings = <span class="kw">await</span> _messaging.<span class="fn">requestPermission</span>(
+      alert: <span class="kw">true</span>,
+      badge: <span class="kw">true</span>,
+      sound: <span class="kw">true</span>,
+    );
+
+    <span class="kw">if</span> (settings.authorizationStatus ==
+        <span class="cls">AuthorizationStatus</span>.authorized) {
+      <span class="kw">final</span> token = <span class="kw">await</span> _messaging.<span class="fn">getToken</span>();
+
+      <span class="cm">// Sauvegarder le token dans Firestore</span>
+      <span class="kw">if</span> (token != null) <span class="kw">await</span> <span class="fn">_saveToken</span>(token);
+
+      <span class="cm">// Écouter le renouvellement du token</span>
+      _messaging.onTokenRefresh.<span class="fn">listen</span>(_saveToken);
+
+      <span class="cm">// Gérer les messages en premier plan</span>
+      <span class="fb">FirebaseMessaging</span>.onMessage.<span class="fn">listen</span>((message) {
+        <span class="fn">debugPrint</span>(<span class="str">'Message reçu : ${message.notification?.title}'</span>);
+      });
+    }
+  }
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- SECTION: STRUCTURE -->
+  <section class="section reveal" id="structure">
+    <h2><span class="step-num">📁</span>Architecture du projet</h2>
+    <p>Voici l'organisation recommandée pour un projet Flutter combinant Firebase et Riverpod. Cette architecture suit le <strong>pattern Repository</strong> — les widgets ne connaissent que les providers, jamais Firebase directement.</p>
+
+    <div class="file-tree">
+      <span class="tree-dir">lib/</span>
+      ├── <span class="tree-dir">data/</span>
+      │   ├── <span class="tree-dir">models/</span>
+      │   │   ├── <span class="tree-file">note.dart</span>              <span class="tree-comment">— Modèle avec sérialisation Firestore</span>
+      │   │   └── <span class="tree-file">user_profile.dart</span>      <span class="tree-comment">— Modèle profil utilisateur</span>
+      │   └── <span class="tree-dir">repositories/</span>
+      │       ├── <span class="tree-file">notes_repository.dart</span>  <span class="tree-comment">— CRUD Firestore pour les notes</span>
+      │       ├── <span class="tree-file">storage_repository.dart</span> <span class="tree-comment">— Firebase Storage wrapper</span>
+      │       └── <span class="tree-file">functions_repository.dart</span> <span class="tree-comment">— Appels Cloud Functions</span>
+      ├── <span class="tree-dir">providers/</span>
+      │   ├── <span class="tree-file">notes_providers.dart</span>   <span class="tree-comment">— StreamProvider, NotifierProvider</span>
+      │   ├── <span class="tree-file">notes_providers.g.dart</span> <span class="tree-comment">— Généré par build_runner</span>
+      │   └── <span class="tree-file">auth_providers.dart</span>    <span class="tree-comment">— Provider utilisateur connecté</span>
+      ├── <span class="tree-dir">services/</span>
+      │   └── <span class="tree-file">notification_service.dart</span> <span class="tree-comment">— FCM setup et gestion</span>
+      ├── <span class="tree-dir">ui/</span>
+      │   ├── <span class="tree-dir">screens/</span>
+      │   │   └── <span class="tree-file">notes_screen.dart</span>    <span class="tree-comment">— ConsumerWidget, ref.watch</span>
+      │   └── <span class="tree-dir">widgets/</span>
+      │       └── <span class="tree-file">note_tile.dart</span>       <span class="tree-comment">— Composants UI réutilisables</span>
+      ├── <span class="tree-file">firebase_options.dart</span>        <span class="tree-comment">— Généré par FlutterFire CLI</span>
+      └── <span class="tree-file">main.dart</span>                   <span class="tree-comment">— ProviderScope + Firebase.initializeApp</span>
+    </div>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">✅</span>
+      <p><strong>Règle d'or :</strong> gardez les imports Firebase hors de la couche UI. Vos widgets dépendent uniquement des providers, jamais de Firestore ou Firebase Auth directement. Cela facilite les tests et permet de changer de backend sans réécrire l'UI.</p>
+    </div>
+  </section>
+
+  <!-- SECTION: PIÈGES -->
+  <section class="section reveal" id="pieges">
+    <h2><span class="step-num">⚠</span>Erreurs courantes à éviter</h2>
+
+    <div class="pitfalls">
+      <div class="pitfall">
+        <span class="pitfall-num">01</span>
+        <div class="pitfall-text">
+          <strong>Oublier les règles de sécurité</strong>
+          Les règles en mode test expirent après 30 jours. Rédigez des règles appropriées avant la production. Une base non protégée est une violation de données en attente.
+        </div>
+      </div>
+      <div class="pitfall">
+        <span class="pitfall-num">02</span>
+        <div class="pitfall-text">
+          <strong>Ne pas gérer l'état offline</strong>
+          Le cache offline de Firestore est excellent, mais votre UI doit indiquer quand les données peuvent être obsolètes. Vérifiez <code>snapshot.metadata.isFromCache</code>.
+        </div>
+      </div>
+      <div class="pitfall">
+        <span class="pitfall-num">03</span>
+        <div class="pitfall-text">
+          <strong>Ignorer les coûts de lecture Firestore</strong>
+          Chaque document lu compte pour votre quota. Un feed qui charge 50 items avec 3 lectures de sous-collection chacun = 150 lectures par affichage d'écran. Utilisez la dénormalisation stratégiquement.
+        </div>
+      </div>
+      <div class="pitfall">
+        <span class="pitfall-num">04</span>
+        <div class="pitfall-text">
+          <strong>Utiliser ref.watch() dans les callbacks</strong>
+          Utilisez <code>ref.read()</code> dans les callbacks (<code>onPressed</code>, etc.) et <code>ref.watch()</code> uniquement dans <code>build()</code>. Confondre les deux cause des rebuilds excessifs ou des bugs subtils.
+        </div>
+      </div>
+      <div class="pitfall">
+        <span class="pitfall-num">05</span>
+        <div class="pitfall-text">
+          <strong>Ne pas activer riverpod_generator</strong>
+          Écrire les providers manuellement est verbeux et source d'erreurs. Utilisez <code>riverpod_annotation</code> + <code>build_runner</code> pour générer le code boilerplate automatiquement.
+        </div>
+      </div>
+      <div class="pitfall">
+        <span class="pitfall-num">06</span>
+        <div class="pitfall-text">
+          <strong>Passer le BuildContext à travers des async gaps</strong>
+          Après tout <code>await</code>, vérifiez <code>if (!mounted) return;</code> avant d'utiliser <code>context</code>. Avec Riverpod, utilisez <code>ref.listen()</code> pour les effets de bord plutôt que le contexte directement.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
+      <path d="M14 29L27 16H48L35 29L14 29Z" fill="#027DFD"/>
+      <path d="M14 29L27 42H48L35 29H14Z" fill="#13B9FD"/>
+      <path d="M35 29L27 42L20 35L28 27L35 29Z" fill="#0055CC"/>
+      <path d="M0 24L13 11H34L21 24H0Z" fill="#54C5F8"/>
+    </svg>
+    Flutter × Firebase × Riverpod — Guide 2026
+  </div>
+  <p>Tutoriel complet traduit et enrichi avec la section Riverpod. Flutter 3.24+ · Riverpod 2.6+ · Firebase SDK 3.x</p>
+</footer>
+
+<script>
+  // Copy code
+  function copyCode(btn) {
+    const pre = btn.closest('.code-wrap').querySelector('code');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'copié !';
+      btn.style.color = 'var(--flutter-cyan)';
+      setTimeout(() => {
+        btn.textContent = 'copier';
+        btn.style.color = '';
+      }, 2000);
+    });
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(
+    (entries) => entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    }),
+    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+  );
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
